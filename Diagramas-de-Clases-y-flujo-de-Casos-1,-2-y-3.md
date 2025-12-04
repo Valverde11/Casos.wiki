@@ -2,127 +2,91 @@
 
 ```mermaid
 classDiagram
-    %% Modelo (models.py)
-    class Attack {
-        +String name
-        +int min_power
-        +int max_power
-        +String special
-        +roll() int
-        +execute(attacker: Player, defender: Player, log: Callable) void
+    class Sandwich {
+        <<abstract>>
+        +description()* String
+        +price()* float
     }
 
-    class MartialArt {
-        +String name
-        +List~Attack~ attacks
-        +String description
-        +perform_hits(attacker: Player, defender: Player, hits: int, log: Callable) void
+    class BaseSandwich {
+        -protein: String
+        -size_cm: int
+        -_price: float
+        +__init__(protein: str, size_cm: int) void
+        +description() String
+        +price() float
     }
 
-    class Player {
-        +String name
-        +int life
-        +List~MartialArt~ arts
-        +List~String~ battle_log
-        +assign_random_arts(pool: List~MartialArt~, k: int) void
-        +is_alive() bool
-        +add_log(text: String) void
+    class SandwichDecorator {
+        <<abstract>>
+        -sandwich: Sandwich
+        -size_cm: int
+        +__init__(sandwich: Sandwich) void
+        +description() String
+        +price() float
     }
 
-    %% GUI (gui.py) - Versión modificada con imágenes
-    class AnimatedGUI {
-        +Canvas canvas
-        -String assets_dir
-        -List~MartialArt~ pool
-        -Player p1
-        -Player p2
-        -int current_turn
-        -bool is_animating
-        -Dict images_cache
-        -ImageTk p1_photo
-        -ImageTk p2_photo
-        -int p1_sprite
-        -int p2_sprite
+    class Aguacate {
+        +description() String
+        +price() float
+    }
+
+    class DobleProteina {
+        +description() String
+        +price() float
+    }
+
+    class Hongos {
+        +description() String
+        +price() float
+    }
+
+    class Refresco {
+        +description() String
+        +price() float
+    }
+
+    class Sopa {
+        +description() String
+        +price() float
+    }
+
+    class Postre {
+        +description() String
+        +price() float
+    }
+
+    class RestaurantGUI {
+        -root: tk.Tk
+        -order: list[tuple]
+        -protein_var: tk.StringVar
+        -size_var: tk.IntVar
+        -ad_vars: dict[str, tk.IntVar]
+        -text: tk.Text
+        -total_var: tk.StringVar
         
         +__init__(root: tk.Tk) void
-        +load_image(art_name: String, flip: bool) ImageTk
-        +update_player_image(player_id: int, art_name: String) void
-        +show_p1_attacks() void
-        +show_p2_attacks() void
-        +reassign(player: Player, player_id: int) void
-        +request_attack(player_id: int) void
-        +animate_attack(attacker, defender, art: MartialArt, hits: int, atk_sprite, def_sprite) void
-        +show_hit_effects(attacker, defender, art: MartialArt, hits: int, atk_sprite, def_sprite) void
-        +apply_hits_and_update(attacker, defender, art: MartialArt, hits: int) void
-        +retreat(attacker, defender, atk_sprite, def_sprite) void
-        +update_health_bars(animated: bool) void
-        +update_turn_label() void
-        +auto_turn() void
-        +_log(text: String) void
+        +add_sandwich() void
+        +update_text() void
+        +show_order() void
+        +clear_order() void
         +save_log() void
     }
 
-    %% Relaciones de composición
-    MartialArt "1" *-- "1..*" Attack : contiene
-    Player "1" *-- "0..*" MartialArt : tiene asignadas
-    
-    %% Relaciones de uso
-    AnimatedGUI --> Player : gestiona
-    AnimatedGUI --> MartialArt : muestra
-    
-    %% Dependencias de librerías externas
-    Attack ..> random : usa
-    Attack ..> Callable : usa como callback
-    AnimatedGUI ..> tkinter : usa para GUI
-    AnimatedGUI ..> PIL.Image : usa para imágenes
-    AnimatedGUI ..> PIL.ImageTk : usa para imágenes en tkinter
-    AnimatedGUI ..> PIL.ImageOps : usa para voltear imágenes
-```
+    Sandwich <|-- BaseSandwich
+    Sandwich <|-- SandwichDecorator
+    SandwichDecorator <|-- Aguacate
+    SandwichDecorator <|-- DobleProteina
+    SandwichDecorator <|-- Hongos
+    SandwichDecorator <|-- Refresco
+    SandwichDecorator <|-- Sopa
+    SandwichDecorator <|-- Postre
 
-```mermaid
-graph TD
-    %% Flujo de datos principales
-    subgraph "Inicialización"
-        A[main.py ejecuta run] --> B[AnimatedGUI se instancia]
-        B --> C[Carga pool de artes marciales]
-        B --> D[Crea jugadores P1 y P2]
-        B --> E[Asigna artes aleatorias]
-        B --> F[Carga imágenes desde assets/]
-        F --> G[Jugador 1: imágenes normales]
-        F --> H[Jugador 2: imágenes volteadas]
-    end
-    
-    subgraph "Ciclo de juego"
-        I[Usuario selecciona arte marcial] --> J[Actualiza imagen del jugador]
-        J --> K[Usuario hace ataque]
-        K --> L{Valida turno}
-        L -->|Válido| M[Inicia animación de ataque]
-        L -->|No válido| N[Muestra advertencia]
-        
-        M --> O[Mueve sprite hacia adelante]
-        O --> P[Muestra efectos de golpe]
-        P --> Q[Aplica daño real]
-        Q --> R[Actualiza barras de vida]
-        R --> S[Mueve sprite de regreso]
-        S --> T[Cambia turno]
-        T --> U{¿Alguien murió?}
-        U -->|Sí| V[Muestra fin del juego]
-        U -->|No| W[Espera siguiente acción]
-    end
-    
-    %% Relaciones con componentes
-    B --> X[Canvas con sprites de imágenes]
-    B --> Y[Health bars animadas]
-    B --> Z[Panel de controles y bitácora]
-    
-    %% Estilos
-    classDef init fill:#e1f5fe,stroke:#01579b
-    classDef game fill:#f3e5f5,stroke:#4a148c
-    classDef comp fill:#e8f5e8,stroke:#1b5e20
-    
-    class A,B,C,D,E,F,G,H init
-    class I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W game
-    class X,Y,Z comp
+    RestaurantGUI --> BaseSandwich
+    RestaurantGUI ..> SandwichDecorator
+    SandwichDecorator o-- Sandwich
+
+    note for RestaurantGUI "Usa diccionario ADICIONALES\npara aplicar decoradores"
 ```
 
 ## Diagrama de Clases y Flujo Caso 2
@@ -255,153 +219,125 @@ graph TD
 
 ```mermaid
 classDiagram
-    %% Componente base del patrón Decorator
-    class Sandwich {
-        <<abstract>>
-        +description()* String
-        +price()* float
+    %% Modelo (models.py)
+    class Attack {
+        +String name
+        +int min_power
+        +int max_power
+        +String special
+        +roll() int
+        +execute(attacker: Player, defender: Player, log: Callable) void
     }
 
-    %% Componente concreto - Sándwich base
-    class BaseSandwich {
-        -protein: String
-        -size_cm: int
-        -_price: float
-        +__init__(protein: str, size_cm: int) void
-        +description() String
-        +price() float
+    class MartialArt {
+        +String name
+        +List~Attack~ attacks
+        +String description
+        +perform_hits(attacker: Player, defender: Player, hits: int, log: Callable) void
     }
 
-    %% Decorador base
-    class SandwichDecorator {
-        <<abstract>>
-        -sandwich: Sandwich
-        -size_cm: int
-        +__init__(sandwich: Sandwich) void
-        +description() String
-        +price() float
+    class Player {
+        +String name
+        +int life
+        +List~MartialArt~ arts
+        +List~String~ battle_log
+        +assign_random_arts(pool: List~MartialArt~, k: int) void
+        +is_alive() bool
+        +add_log(text: String) void
     }
 
-    %% Decoradores concretos
-    class Aguacate {
-        +description() String
-        +price() float
-    }
-
-    class DobleProteina {
-        +description() String
-        +price() float
-    }
-
-    class Hongos {
-        +description() String
-        +price() float
-    }
-
-    class Refresco {
-        +description() String
-        +price() float
-    }
-
-    class Sopa {
-        +description() String
-        +price() float
-    }
-
-    class Postre {
-        +description() String
-        +price() float
-    }
-
-    %% GUI - Interfaz de usuario
-    class RestaurantGUI {
-        -root: tk.Tk
-        -order: list[tuple]
-        -protein_var: tk.StringVar
-        -size_var: tk.IntVar
-        -ad_vars: dict[str, tk.IntVar]
-        -text: tk.Text
-        -total_var: tk.StringVar
+    %% GUI (gui.py) - Versión modificada con imágenes
+    class AnimatedGUI {
+        +Canvas canvas
+        -String assets_dir
+        -List~MartialArt~ pool
+        -Player p1
+        -Player p2
+        -int current_turn
+        -bool is_animating
+        -Dict images_cache
+        -ImageTk p1_photo
+        -ImageTk p2_photo
+        -int p1_sprite
+        -int p2_sprite
         
         +__init__(root: tk.Tk) void
-        +add_sandwich() void
-        +update_text() void
-        +show_order() void
-        +clear_order() void
+        +load_image(art_name: String, flip: bool) ImageTk
+        +update_player_image(player_id: int, art_name: String) void
+        +show_p1_attacks() void
+        +show_p2_attacks() void
+        +reassign(player: Player, player_id: int) void
+        +request_attack(player_id: int) void
+        +animate_attack(attacker, defender, art: MartialArt, hits: int, atk_sprite, def_sprite) void
+        +show_hit_effects(attacker, defender, art: MartialArt, hits: int, atk_sprite, def_sprite) void
+        +apply_hits_and_update(attacker, defender, art: MartialArt, hits: int) void
+        +retreat(attacker, defender, atk_sprite, def_sprite) void
+        +update_health_bars(animated: bool) void
+        +update_turn_label() void
+        +auto_turn() void
+        +_log(text: String) void
         +save_log() void
     }
 
-    %% Relaciones de herencia
-    Sandwich <|-- BaseSandwich
-    Sandwich <|-- SandwichDecorator
-    SandwichDecorator <|-- Aguacate
-    SandwichDecorator <|-- DobleProteina
-    SandwichDecorator <|-- Hongos
-    SandwichDecorator <|-- Refresco
-    SandwichDecorator <|-- Sopa
-    SandwichDecorator <|-- Postre
-
-    %% Relaciones de composición/agregación
-    RestaurantGUI --> BaseSandwich : crea
-    RestaurantGUI --> SandwichDecorator : aplica
-    SandwichDecorator o-- Sandwich : envuelve
-
-    %% Diccionario global de adicionales
-    note for RestaurantGUI "ADICIONALES = {\n  'Aguacate': Aguacate,\n  'Doble Proteína': DobleProteina,\n  'Hongos': Hongos,\n  'Refresco': Refresco,\n  'Sopa': Sopa,\n  'Postre': Postre\n}"
+    %% Relaciones de composición
+    MartialArt "1" *-- "1..*" Attack : contiene
+    Player "1" *-- "0..*" MartialArt : tiene asignadas
+    
+    %% Relaciones de uso
+    AnimatedGUI --> Player : gestiona
+    AnimatedGUI --> MartialArt : muestra
+    
+    %% Dependencias de librerías externas
+    Attack ..> random : usa
+    Attack ..> Callable : usa como callback
+    AnimatedGUI ..> tkinter : usa para GUI
+    AnimatedGUI ..> PIL.Image : usa para imágenes
+    AnimatedGUI ..> PIL.ImageTk : usa para imágenes en tkinter
+    AnimatedGUI ..> PIL.ImageOps : usa para voltear imágenes
 ```
-
 
 ```mermaid
 graph TD
-    %% Flujo principal de creación de sándwich
-    subgraph "Creación del sándwich base"
-        A[Selección de proteína] --> B[Selección de tamaño]
-        B --> C[Creación de BaseSandwich]
-        C --> D{Precio base según<br>proteína y tamaño}
+    %% Flujo de datos principales
+    subgraph "Inicialización"
+        A[main.py ejecuta run] --> B[AnimatedGUI se instancia]
+        B --> C[Carga pool de artes marciales]
+        B --> D[Crea jugadores P1 y P2]
+        B --> E[Asigna artes aleatorias]
+        B --> F[Carga imágenes desde assets/]
+        F --> G[Jugador 1: imágenes normales]
+        F --> H[Jugador 2: imágenes volteadas]
     end
     
-    subgraph "Aplicación de decoradores"
-        D --> E[Inicia decoración]
-        E --> F{¿Hay adicionales?}
-        F -->|Sí| G[Toma primer adicional]
-        F -->|No| H[Sándwich final]
+    subgraph "Ciclo de juego"
+        I[Usuario selecciona arte marcial] --> J[Actualiza imagen del jugador]
+        J --> K[Usuario hace ataque]
+        K --> L{Valida turno}
+        L -->|Válido| M[Inicia animación de ataque]
+        L -->|No válido| N[Muestra advertencia]
         
-        G --> I[Envuelve sándwich actual<br>con decorador]
-        I --> J{¿Más adicionales?}
-        J -->|Sí| G
-        J -->|No| H
+        M --> O[Mueve sprite hacia adelante]
+        O --> P[Muestra efectos de golpe]
+        P --> Q[Aplica daño real]
+        Q --> R[Actualiza barras de vida]
+        R --> S[Mueve sprite de regreso]
+        S --> T[Cambia turno]
+        T --> U{¿Alguien murió?}
+        U -->|Sí| V[Muestra fin del juego]
+        U -->|No| W[Espera siguiente acción]
     end
     
-    subgraph "Ejemplo de decoración"
-        K[Base: Pavo 15cm] --> L[Aguacate]
-        L --> M[DobleProteina]
-        M --> N[Refresco]
-        N --> O[Sándwich decorado final]
-    end
-    
-    subgraph "Interfaz de usuario"
-        P[Usuario selecciona<br>proteína y tamaño] --> Q[Usuario elige adicionales<br>con cantidades]
-        Q --> R[Agregar Sándwich]
-        R --> S[Decoración aplicada]
-        S --> T[Actualiza orden]
-        T --> U[Muestra en pantalla]
-    end
-    
-    subgraph "Cálculo de precios"
-        V[Base: $12.00] --> W[+ Aguacate: $1.50]
-        W --> X[+ DobleProteina: $4.50]
-        X --> Y[+ Refresco: $1.00]
-        Y --> Z[Total: $19.00]
-    end
+    %% Relaciones con componentes
+    B --> X[Canvas con sprites de imágenes]
+    B --> Y[Health bars animadas]
+    B --> Z[Panel de controles y bitácora]
     
     %% Estilos
-    classDef base fill:#e1f5fe,stroke:#01579b
-    classDef decor fill:#f3e5f5,stroke:#7b1fa2
-    classDef ui fill:#e8f5e8,stroke:#1b5e20
-    classDef price fill:#fff3e0,stroke:#ef6c00
+    classDef init fill:#e1f5fe,stroke:#01579b
+    classDef game fill:#f3e5f5,stroke:#4a148c
+    classDef comp fill:#e8f5e8,stroke:#1b5e20
     
-    class A,B,C,D base
-    class E,F,G,H,I,J,K,L,M,N,O decor
-    class P,Q,R,S,T,U ui
-    class V,W,X,Y,Z price
+    class A,B,C,D,E,F,G,H init
+    class I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W game
+    class X,Y,Z comp
 ```
