@@ -222,7 +222,7 @@ graph TD
     subgraph "ArrayIterator - Flujo"
         K[Crea ArrayIterator] --> L[Inicializa índice en 0]
         L --> M{has_next?}
-        M -->|Sí| N[next() devuelve elemento]
+        M -->|Sí| N[next devuelve elemento]
         N --> O[Incrementa índice]
         O --> M
         M -->|No| P[Fin iteración]
@@ -231,7 +231,7 @@ graph TD
     subgraph "MatrixIterator - Flujo"
         Q[Crea MatrixIterator] --> R[Inicializa fila=0, col=0]
         R --> S{has_next?}
-        S -->|Sí| T[next() devuelve elemento]
+        S -->|Sí| T[next devuelve elemento]
         T --> U[Incrementa columna]
         U --> V{¿col == len(fila)?}
         V -->|Sí| W[Incrementa fila, col=0]
@@ -243,8 +243,8 @@ graph TD
     
     subgraph "BinaryTreeIterator - Flujo"
         Z[Crea BinaryTreeIterator] --> AA[_push_left desde raíz]
-        AA --> BB{has_next? (¿stack vacío?)}
-        BB -->|Sí| CC[next() pop del stack]
+        AA --> BB{has_next? - ¿stack vacío?}
+        BB -->|Sí| CC[next pop del stack]
         CC --> DD[Visita nodo actual]
         DD --> EE{¿tiene hijo derecho?}
         EE -->|Sí| FF[_push_left desde hijo derecho]
