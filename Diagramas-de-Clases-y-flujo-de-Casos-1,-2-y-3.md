@@ -88,6 +88,60 @@ classDiagram
 
     note for RestaurantGUI "Usa diccionario ADICIONALES\npara aplicar decoradores"
 ```
+```mermaid
+graph TD
+    %% Flujo principal de creación de sándwich
+    subgraph "Creación del sándwich base"
+        A[Selección de proteína] --> B[Selección de tamaño]
+        B --> C[Creación de BaseSandwich]
+        C --> D{Precio base según<br>proteína y tamaño}
+    end
+    
+    subgraph "Aplicación de decoradores"
+        D --> E[Inicia decoración]
+        E --> F{¿Hay adicionales?}
+        F -->|Sí| G[Toma primer adicional]
+        F -->|No| H[Sándwich final]
+        
+        G --> I[Envuelve sándwich actual<br>con decorador]
+        I --> J{¿Más adicionales?}
+        J -->|Sí| G
+        J -->|No| H
+    end
+    
+    subgraph "Ejemplo de decoración"
+        K[Base: Pavo 15cm] --> L[Aguacate]
+        L --> M[DobleProteina]
+        M --> N[Refresco]
+        N --> O[Sándwich decorado final]
+    end
+    
+    subgraph "Interfaz de usuario"
+        P[Usuario selecciona<br>proteína y tamaño] --> Q[Usuario elige adicionales<br>con cantidades]
+        Q --> R[Agregar Sándwich]
+        R --> S[Decoración aplicada]
+        S --> T[Actualiza orden]
+        T --> U[Muestra en pantalla]
+    end
+    
+    subgraph "Cálculo de precios"
+        V[Base: $12.00] --> W[+ Aguacate: $1.50]
+        W --> X[+ DobleProteina: $4.50]
+        X --> Y[+ Refresco: $1.00]
+        Y --> Z[Total: $19.00]
+    end
+    
+    %% Estilos
+    classDef base fill:#e1f5fe,stroke:#01579b
+    classDef decor fill:#f3e5f5,stroke:#7b1fa2
+    classDef ui fill:#e8f5e8,stroke:#1b5e20
+    classDef price fill:#fff3e0,stroke:#ef6c00
+    
+    class A,B,C,D base
+    class E,F,G,H,I,J,K,L,M,N,O decor
+    class P,Q,R,S,T,U ui
+    class V,W,X,Y,Z price
+```
 
 ## Diagrama de Clases y Flujo Caso 2
 ```mermaid
@@ -149,18 +203,15 @@ classDiagram
     note for MatrixIterator "Itera sobre matrices\nen orden fila-columna"
     note for BinaryTreeIterator "Implementa recorrido in-order\nusando un stack explícito"
 ```
-
-
 ```mermaid
 graph TD
-    %% Flujo principal de ejecución
     subgraph "main.py - Ejecución principal"
         A[Importa clases de iterators] --> B[Test ArrayIterator]
         A --> C[Test MatrixIterator]
         A --> D[Test BinaryTreeIterator]
         
         B --> E[Array: 1, 2, 3, 4]
-        C --> F[Matrix: [[1,2,3],[4,5],[6,7,8]]]
+        C --> F["Matrix: [[1,2,3],[4,5],[6,7,8]]"]
         D --> G[Árbol binario con valores]
         
         E --> H[Output: 1, 2, 3, 4]
@@ -203,7 +254,6 @@ graph TD
         BB -->|No| HH[Fin recorrido]
     end
     
-    %% Estilos para diferentes componentes
     classDef main fill:#e3f2fd,stroke:#1565c0
     classDef array fill:#f3e5f5,stroke:#7b1fa2
     classDef matrix fill:#e8f5e8,stroke:#2e7d32
