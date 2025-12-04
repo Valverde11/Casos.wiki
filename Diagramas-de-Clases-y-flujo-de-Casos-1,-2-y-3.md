@@ -233,7 +233,7 @@ graph TD
         R --> S{has_next?}
         S -->|Sí| T[next devuelve elemento]
         T --> U[Incrementa columna]
-        U --> V{¿col == len(fila)?}
+        U --> V{col igual a len fila?}
         V -->|Sí| W[Incrementa fila, col=0]
         V -->|No| X[Mantiene posición]
         W --> S
@@ -243,10 +243,10 @@ graph TD
     
     subgraph "BinaryTreeIterator - Flujo"
         Z[Crea BinaryTreeIterator] --> AA[_push_left desde raíz]
-        AA --> BB{has_next? - ¿stack vacío?}
+        AA --> BB{has_next? - stack vacío?}
         BB -->|Sí| CC[next pop del stack]
         CC --> DD[Visita nodo actual]
-        DD --> EE{¿tiene hijo derecho?}
+        DD --> EE{tiene hijo derecho?}
         EE -->|Sí| FF[_push_left desde hijo derecho]
         EE -->|No| GG[Continúa]
         FF --> BB
@@ -264,6 +264,7 @@ graph TD
     class Q,R,S,T,U,V,W,X,Y matrix
     class Z,AA,BB,CC,DD,EE,FF,GG,HH tree
 ```
+
 
 ## Diagrama de Clases y Flujo Caso 3
 
